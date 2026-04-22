@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Symfony\Component\HttpFoundation\Response;
+
+class LabtechnicianMiddleware
+{
+    /**
+     * Handle an incoming request.
+     *
+     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     */
+    public function handle(Request $request, Closure $next): Response
+    {
+       // Check if the user is authenticated
+       if (!Auth::check()) {
+        return redirect('login');
+    }
+
+    // Check if the authenticated user is a lab technician
+    if (Auth::user()->role !== 'labtechnician') {
+        return redirect('home')->with('error', 'Access denied. You are not authorized.');
+    }
+
+    return $next($request);
+}
+    
+}
